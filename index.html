@@ -231,6 +231,7 @@ svg{stroke-linecap:round;stroke-linejoin:round}
   <div class="note">Всё хранится только на этом телефоне. Если удалить иконку приложения, данные пропадут, поэтому иногда сохраняй резервную копию (например, в «Файлы» или iCloud Drive).</div>
   <div class="acts"><button class="btn s" id="cExport">Сохранить копию</button><button class="btn s" id="cImpBtn">Загрузить копию</button><button class="btn s" id="cBadge">Значок на иконке</button></div>
   <input type="file" id="cImp" accept=".json,application/json" hidden>
+  <div class="note">MyCar · версия 6</div>
   <div class="acts"><button class="btn" id="cClose">Закрыть</button><button class="btn p" id="cSave">Сохранить</button></div>
 </dialog>
 
@@ -513,7 +514,7 @@ $('#install').hidden=standalone||instHidden;
 $('#instHide').onclick=()=>{$('#install').hidden=true;try{localStorage.setItem('inst-hide','1')}catch(e){}};
 
 fillSvcSelect();resetForm();render();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;if(!document.querySelector('dialog[open]'))location.reload()})}
 }
 </script>
 </body>
