@@ -151,7 +151,7 @@ svg{stroke-linecap:round;stroke-linejoin:round}
   <h2 id="formTitle">Добавить запись</h2>
   <form id="form" autocomplete="off">
     <select id="fCat" aria-label="Категория"></select>
-    <input id="fAmt" inputmode="decimal" placeholder="Сумма €">
+    <input id="fAmt" inputmode="decimal" placeholder="Сумма ₴">
     <select id="fSvc" class="f2" aria-label="Что заменили"></select>
     <input id="fLit" inputmode="decimal" placeholder="Литры">
     <input id="fOdo" inputmode="numeric" placeholder="Пробег, км">
@@ -193,7 +193,7 @@ svg{stroke-linecap:round;stroke-linejoin:round}
   <h2 id="sdT">Узел</h2>
   <div class="sub" id="sdS"></div>
   <div class="acts"><button class="btn p" id="sDone">Заменил сегодня</button></div>
-  <label for="sCost">Сколько стоило, € (по желанию)</label><input id="sCost" inputmode="decimal" placeholder="€">
+  <label for="sCost" id="sCostL">Сколько стоило, ₴ (по желанию)</label><input id="sCost" inputmode="decimal" placeholder="₴">
   <div class="hist" id="sHist"></div>
   <label for="sName">Название</label><input id="sName" placeholder="Например, масло в двигателе">
   <label>Иконка</label><div class="ic" id="sIcons"></div>
@@ -215,7 +215,8 @@ svg{stroke-linecap:round;stroke-linejoin:round}
     <div><label for="cYear">Год</label><input id="cYear" inputmode="numeric" placeholder="2012"></div>
     <div><label for="cEng">Двигатель</label><input id="cEng" placeholder="1.6 бензин"></div>
     <div><label for="cOdo">Текущий пробег, км</label><input id="cOdo" inputmode="numeric" placeholder="км"></div>
-    <div><label for="cPlate">Номер</label><input id="cPlate" placeholder="AA000AA"></div>
+    <div><label for="cPlate">Номер</label><input id="cPlate" placeholder="AA0000AA"></div>
+    <div class="f2"><label for="cCur">Валюта</label><select id="cCur"><option value="₴">Гривна ₴</option><option value="$">Доллар $</option><option value="€">Евро €</option><option value="zł">Злотый zł</option></select></div>
   </div>
   <datalist id="makes"></datalist>
   <label>Кузов</label><div class="bodies" id="cBodies"></div>
@@ -233,7 +234,7 @@ svg{stroke-linecap:round;stroke-linejoin:round}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CATS=['Топливо','Сервис','Ремонт','Запчасти','Шины','Страховка','Виньетка/Платные дороги','Штрафы','Парковка','Мойка','Тюнинг','Другое'];
+const CATS=['Топливо','Сервис','Ремонт','Запчасти','Шины','Страховка','Платные дороги','Штрафы','Парковка','Мойка','Тюнинг','Другое'];
 const MAKES='Alfa Romeo,Audi,BMW,BYD,Chevrolet,Citroën,Cupra,Dacia,Fiat,Ford,Honda,Hyundai,Jaguar,Jeep,Kia,Lada,Land Rover,Lexus,Mazda,Mercedes-Benz,Mini,Mitsubishi,Nissan,Opel,Peugeot,Porsche,Renault,Seat,Škoda,Subaru,Suzuki,Tesla,Toyota,Volkswagen,Volvo'.split(',');
 const IC={
 drop:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',
@@ -259,7 +260,7 @@ const PRESET=[
 ['Масло в двигателе','drop',15000,365],['Масляный фильтр','filter',15000,365],['Воздушный фильтр','fan',30000,730],['Салонный фильтр','fan',15000,365],['Топливный фильтр','fuel',60000,null],
 ['Свечи зажигания','spark',60000,null],['Колодки передние','brake',30000,null],['Колодки задние','brake',50000,null],['Тормозные диски','disc',80000,null],['Тормозная жидкость','brake',null,730],
 ['Антифриз','snow',60000,1460],['Ремень / цепь ГРМ','belt',90000,1825],['Масло в коробке','gear',60000,null],['Аккумулятор','battery',null,1825],['Шины (сезонная смена)','tire',null,180],
-['Щётки стеклоочистителя','wiper',null,365],['Страховка','shield',null,365],['Техосмотр','doc',null,730],['Виньетка','road',null,365]];
+['Щётки стеклоочистителя','wiper',null,365],['Страховка (автоцивилка)','shield',null,365],['Техосмотр','doc',null,730]];
 
 // ---- кузова: силуэты, перед слева
 const W='L341 150A36 36 0 0 0 269 150L131 150A36 36 0 0 0 59 150Z';
@@ -293,7 +294,8 @@ const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
 const fdate=s=>{const d=pd(s);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()};
 const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:null};
 const fmt=(n,d=0)=>n==null||!isFinite(n)?'—':n.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
-const eur=n=>'€'+fmt(n,2);
+const cur=()=>S.cfg?.cur||'₴';
+const eur=n=>fmt(n,2)+'\u00a0'+cur();
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 // ---- хранение (на телефоне)
@@ -344,8 +346,8 @@ function renderStats(){
   const fu=ex.filter(e=>e.cat==='Топливо'),fAmt=fu.reduce((s,e)=>s+(num(e.amt)||0),0),fLit=fu.reduce((s,e)=>s+(num(e.lit)||0),0);
   const fs=fillStats(),kmF=fs.reduce((s,x)=>s+x.km,0),litF=fs.reduce((s,x)=>s+x.lit,0),avg=kmF?litF/kmF*100:null;
   const cell=(l,v,u,sub='')=>`<div><small>${l}</small><b>${v}</b><i>${u}</i>${sub?`<em>${sub}</em>`:''}</div>`;
-  $('#stats').innerHTML=[cell('Всего потрачено',fmt(tot,2),'€'),cell('Пробег учёта',fmt(run),'км',span!=null?fmt(span)+' дн.':''),cell('Текущий пробег',now?fmt(now):'—','км'),
-    cell('Стоимость км',run?fmt(tot/run,2):'—','€/км'),cell('Топливо на км',run&&fAmt?fmt(fAmt/run,2):'—','€/км'),cell('Средний расход',fmt(avg,2),'л/100'),cell('Цена топлива',fLit?fmt(fAmt/fLit,2):'—','€/л')].join('');
+  $('#stats').innerHTML=[cell('Всего потрачено',fmt(tot,2),cur()),cell('Пробег учёта',fmt(run),'км',span!=null?fmt(span)+' дн.':''),cell('Текущий пробег',now?fmt(now):'—','км'),
+    cell('Стоимость км',run?fmt(tot/run,2):'—',cur()+'/км'),cell('Топливо на км',run&&fAmt?fmt(fAmt/run,2):'—',cur()+'/км'),cell('Средний расход',fmt(avg,2),'л/100'),cell('Цена топлива',fLit?fmt(fAmt/fLit,2):'—',cur()+'/л')].join('');
 }
 function renderSvc(){
   const L=Object.values(S.svc).map(s=>({s,x:svcState(s)})).sort((a,b)=>a.x.pct-b.x.pct||(a.s.ts||0)-(b.s.ts||0));
@@ -392,11 +394,11 @@ function renderCats(){
 function renderLog(){
   const q=S.q.toLowerCase(),svcName=id=>S.svc[id]?.name||'';
   const L=all().filter(inPer).filter(e=>!S.cat||e.cat===S.cat).filter(e=>!q||[e.cat,e.note,e.tag,e.amt,e.date,svcName(e.svc)].join(' ').toLowerCase().includes(q));
-  $('#log').innerHTML=L.slice(0,S.shown).map((e,i)=>`<button class="it" data-exp="${esc(e.id)}"><span class="n">#${L.length-i}</span><b>${esc(e.svc&&svcName(e.svc)?svcName(e.svc):e.cat)}</b><span class="a">${e.amt?eur(num(e.amt)):''}</span><small>${esc(fdate(e.date))}${e.odo?' · '+fmt(e.odo)+' км':''}${e.lit?' · '+fmt(e.lit,2)+' л':''}${e.lit&&e.amt?' · '+fmt(e.amt/e.lit,3)+' €/л':''}${e.svc?' · '+esc(e.cat):''}${e.note?' · '+esc(e.note):''}${e.tag?' · '+esc(e.tag):''}</small></button>`).join('')
+  $('#log').innerHTML=L.slice(0,S.shown).map((e,i)=>`<button class="it" data-exp="${esc(e.id)}"><span class="n">#${L.length-i}</span><b>${esc(e.svc&&svcName(e.svc)?svcName(e.svc):e.cat)}</b><span class="a">${e.amt?eur(num(e.amt)):''}</span><small>${esc(fdate(e.date))}${e.odo?' · '+fmt(e.odo)+' км':''}${e.lit?' · '+fmt(e.lit,2)+' л':''}${e.lit&&e.amt?' · '+fmt(e.amt/e.lit,3)+' '+cur()+'/л':''}${e.svc?' · '+esc(e.cat):''}${e.note?' · '+esc(e.note):''}${e.tag?' · '+esc(e.tag):''}</small></button>`).join('')
    ||`<div class="empty">${Object.keys(S.exp).length?'Ничего не найдено'+(S.cat?' в «'+esc(S.cat)+'». Нажми на категорию ещё раз, чтобы снять фильтр.':''):'Журнал пуст. Здесь будет вся история: заправки, замены, ремонты.'}</div>`;
   $('#moreBtn').hidden=L.length<=S.shown;
 }
-function render(){renderTop();renderHero();renderAlert();renderStats();renderSvc();renderFuel();renderCats();renderLog();fillSvcSelect()}
+function render(){$('#fAmt').placeholder='Сумма '+cur();$('#sCost').placeholder=cur();$('#sCostL').textContent='Сколько стоило, '+cur()+' (по желанию)';renderTop();renderHero();renderAlert();renderStats();renderSvc();renderFuel();renderCats();renderLog();fillSvcSelect()}
 
 // ---- форма записи
 $('#fCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
@@ -459,7 +461,7 @@ const colorBox=()=>{$('#cColors').innerHTML=COLORS.map(c=>`<button type="button"
 $('#makes').innerHTML=MAKES.map(m=>`<option value="${esc(m)}">`).join('');
 function openSet(){
   const c=S.cfg;['make','model','year','eng','odo','plate'].forEach(k=>$('#c'+k[0].toUpperCase()+k.slice(1)).value=c[k]??'');
-  cBody=c.body||'hatch';cColor=c.color||COLORS[0];bodyBox();colorBox();$('#cPhoto').value='';newPhoto=undefined;
+  $('#cCur').value=cur();cBody=c.body||'hatch';cColor=c.color||COLORS[0];bodyBox();colorBox();$('#cPhoto').value='';newPhoto=undefined;
   $('#cBadge').hidden=!('setAppBadge' in navigator);$('#setDlg').showModal();
 }
 $('#cBodies').onclick=e=>{const b=e.target.closest('[data-body]');if(b){cBody=b.dataset.body;bodyBox()}};
@@ -467,7 +469,7 @@ $('#cColors').onclick=e=>{const b=e.target.closest('[data-color]');if(b){cColor=
 $('#cPhoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,1000/img.width),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);newPhoto=c.toDataURL('image/jpeg',.75);URL.revokeObjectURL(u);toast('Фото выбрано — нажми «Сохранить»')};img.src=u};
 $('#cNoPhoto').onclick=()=>{newPhoto=null;toast('Фото будет убрано после «Сохранить»')};
 $('#cPreset').onclick=()=>{addPreset();$('#setDlg').close()};
-$('#cSave').onclick=()=>{const c={...S.cfg,make:$('#cMake').value.trim(),model:$('#cModel').value.trim(),year:$('#cYear').value.trim(),eng:$('#cEng').value.trim(),odo:num($('#cOdo').value),plate:$('#cPlate').value.trim(),body:cBody,color:cColor};
+$('#cSave').onclick=()=>{const c={...S.cfg,make:$('#cMake').value.trim(),model:$('#cModel').value.trim(),year:$('#cYear').value.trim(),eng:$('#cEng').value.trim(),odo:num($('#cOdo').value),plate:$('#cPlate').value.trim(),cur:$('#cCur').value,body:cBody,color:cColor};
   if(newPhoto!==undefined)c.photo=newPhoto;put('cfg',null,c);$('#setDlg').close();if(!Object.keys(S.svc).length)addPreset()};
 $('#cClose').onclick=()=>$('#setDlg').close();
 $('#cExport').onclick=async()=>{
