@@ -192,8 +192,12 @@ svg{stroke-linecap:round;stroke-linejoin:round}
 <dialog id="svcDlg">
   <h2 id="sdT">Узел</h2>
   <div class="sub" id="sdS"></div>
-  <div class="acts"><button class="btn p" id="sDone">Заменил сегодня</button></div>
-  <label for="sCost" id="sCostL">Сколько стоило, ₴ (по желанию)</label><input id="sCost" inputmode="decimal" placeholder="₴">
+  <div id="sRec"><div class="g2">
+    <div><label for="rDate">Дата замены</label><input id="rDate" type="date"></div>
+    <div><label for="rKm">Пробег, км</label><input id="rKm" inputmode="numeric" placeholder="км"></div>
+    <div class="f2"><label for="sCost" id="sCostL">Сколько стоило, ₴ (по желанию)</label><input id="sCost" inputmode="decimal" placeholder="₴"></div>
+  </div>
+  <div class="acts"><button class="btn p" id="sDone">Записать замену</button></div></div>
   <div class="hist" id="sHist"></div>
   <label for="sName">Название</label><input id="sName" placeholder="Например, масло в двигателе">
   <label>Иконка</label><div class="ic" id="sIcons"></div>
@@ -443,13 +447,15 @@ function openSvc(id){
   $('#sName').value=s?.name||'';$('#sKm').value=s?.km??'';$('#sDays').value=s?.days??'';$('#sLastKm').value=s?.lastKm??'';$('#sLastDate').value=s?.lastDate||'';$('#sCost').value='';
   const H=s?all().filter(e=>e.svc===s.id):[];
   $('#sHist').innerHTML=H.length?'<div style="background:none;padding:4px 8px 0">История замен</div>'+H.slice(0,8).map(e=>`<div><span>${esc(fdate(e.date))}${e.odo?' · '+fmt(e.odo)+' км':''}</span><b>${e.amt?eur(e.amt):''}</b></div>`).join(''):'';
-  $('#sDel').hidden=!s;$('#sDone').hidden=!s;$('#svcDlg').showModal();
+  $('#rDate').value=today();$('#rKm').value=odoNow()||'';$('#sDel').hidden=!s;$('#sRec').hidden=!s;$('#svcDlg').showModal();
 }
 $('#sIcons').onclick=e=>{const b=e.target.closest('[data-ic]');if(b){svcIcon=b.dataset.ic;icBox()}};
 const svcFromForm=()=>({id:svcEdit||uid(),name:$('#sName').value.trim()||'Без названия',icon:svcIcon,km:num($('#sKm').value),days:num($('#sDays').value),lastKm:num($('#sLastKm').value),lastDate:$('#sLastDate').value||null,ts:(svcEdit&&S.svc[svcEdit]?.ts)||Date.now()});
 $('#sSave').onclick=()=>{const s=svcFromForm();put('svc',s.id,s);$('#svcDlg').close()};
-$('#sDone').onclick=()=>{const s=svcFromForm(),o=odoNow()||null,t=today(),id=uid();s.lastKm=o;s.lastDate=t;put('svc',s.id,s);
-  put('exp',id,{id,cat:'Сервис',amt:num($('#sCost').value)||0,lit:null,odo:o,note:'',tag:'',svc:s.id,date:t,ts:Date.now()});$('#svcDlg').close();toast('Записано: '+s.name)};
+$('#sDone').onclick=()=>{const s=svcFromForm(),t=$('#rDate').value||today(),o=num($('#rKm').value),id=uid();
+  if(t>today()){toast('Дата не может быть в будущем');return}
+  if(!s.lastDate||t>=s.lastDate){s.lastKm=o;s.lastDate=t}put('svc',s.id,s);
+  put('exp',id,{id,cat:'Сервис',amt:num($('#sCost').value)||0,lit:null,odo:o,note:'',tag:'',svc:s.id,date:t,ts:Date.now()});$('#svcDlg').close();toast('Записано: '+s.name+', '+fdate(t))};
 $('#sDel').onclick=()=>{const s=S.svc[svcEdit];if(s){put('svc',s.id,null);toast('Удалено',()=>put('svc',s.id,s))}$('#svcDlg').close()};
 $('#sCancel').onclick=()=>$('#svcDlg').close();
 function addPreset(){PRESET.forEach(([name,ic,km,d],i)=>{if(Object.values(S.svc).some(s=>s.name===name))return;const id=uid();S.svc[id]={id,name,icon:ic,km,days:d,lastKm:null,lastDate:null,ts:i+1}});save();render();toast('Готово! Нажми на каждый пункт и укажи, когда менял')}
