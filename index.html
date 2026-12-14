@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мой авто</title>
+<meta name="description" content="Бортжурнал автомобиля: траты, заправки, расход топлива и напоминания о замене масла, фильтров, колодок и других расходников.">
+<meta name="theme-color" content="#0f1620">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Мой авто">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{color-scheme:dark;--bg:#0f1620;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.1);--ink:#eef2f7;--mute:#93a1b4;--acc:#f0a35e;--teal:#5fd3c4;--red:#ff5a5f;--yel:#f5c84b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{padding:calc(env(safe-area-inset-top,0px) + 6px) max(12px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+main{max-width:920px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1{font-size:clamp(26px,7vw,36px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+h2{font-size:22px;margin:0 0 14px;font-weight:800}
+.top{display:flex;align-items:center;gap:10px;padding:10px 4px}
+.top>div{flex:1}
+.sub{font-size:14px;color:var(--mute)}
+.ibtn{width:44px;height:44px;border-radius:50%;background:var(--glass);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.ibtn svg{width:22px;height:22px}
+.panel{background:linear-gradient(160deg,#223146,#141d2a);border:1px solid var(--line);border-radius:28px;padding:14px;margin-bottom:16px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.alert{display:grid;gap:6px;margin-bottom:12px}
+.alert button{display:flex;gap:10px;align-items:center;text-align:left;padding:12px 14px;border-radius:16px;background:rgba(255,90,95,.12);border:1px solid rgba(255,90,95,.45);font-weight:700;font-size:15px;min-height:48px}
+.alert button.w{background:rgba(245,200,75,.1);border-color:rgba(245,200,75,.45)}
+.alert i{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none}.alert .w i{background:var(--yel)}
+.alert span{flex:1}.alert small{color:var(--mute);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:1px;background:var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px}
+.stats div:first-child{grid-column:1/-1}.stats div:first-child b{font-size:28px}
+.stats div{background:#162130;padding:10px 6px;text-align:center}
+.stats small{display:block;font-size:13px;color:var(--mute);line-height:1.15;min-height:30px}
+.stats b{font-size:19px;font-weight:800;white-space:nowrap}
+.stats i{font-style:normal;font-size:13px;color:var(--mute);margin-left:2px}
+.stats em{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+.hero{position:relative;border-radius:22px;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#3a4d66,#121a26 72%);aspect-ratio:16/9;max-height:380px;width:100%;display:grid;place-items:center}
+.hero img{width:100%;height:100%;object-fit:cover}
+.hero svg{width:90%;height:auto}
+.hero .cap{position:absolute;left:14px;top:12px;font-size:14px;color:#cfd7e2;font-weight:700;text-shadow:0 1px 4px #000}
+.hero .ph{position:absolute;right:10px;bottom:10px;font-size:13px;background:rgba(0,0,0,.45);padding:8px 12px;border-radius:99px;border:1px solid var(--line);min-height:36px}
+.svcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:8px;margin-top:12px}
+.chip{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:18px;background:var(--glass);border:1px solid var(--line);min-height:62px;position:relative}
+.chip svg{width:28px;height:28px;flex:none;stroke:var(--ink)}
+.chip b{display:block;font-size:15px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.chip span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.warn{border-color:rgba(245,200,75,.6)}.chip.warn span{color:var(--yel)}
+.chip.bad{border-color:rgba(255,90,95,.7);background:rgba(255,90,95,.1)}.chip.bad span{color:var(--red)}
+.chip.add{justify-content:center;color:var(--mute);border-style:dashed}
+.chip .bar{position:absolute;left:12px;right:12px;bottom:5px;height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.chip .bar i{display:block;height:100%;background:var(--teal)}
+.chip.warn .bar i{background:var(--yel)}.chip.bad .bar i{background:var(--red)}
+.fuel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;align-items:center}
+@media(max-width:600px){.fuel{grid-template-columns:1fr}}
+.gauge{position:relative;max-width:300px;margin:0 auto;width:100%}
+.gauge .v{position:absolute;left:0;right:0;top:46%;text-align:center}
+.gauge .v b{font-size:44px;font-weight:800;line-height:1}
+.gauge .v small{display:block;color:var(--mute);font-size:14px}
+.seg{display:flex;background:rgba(0,0,0,.25);border-radius:99px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{flex:1;min-height:40px;border-radius:99px;padding:0 12px;color:var(--mute);font-weight:700;font-size:15px;white-space:nowrap}
+.seg button.on{background:#2c3b50;color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+#chart{width:100%;height:220px;display:block;margin-top:14px;touch-action:pan-y}
+.tip{margin-top:6px;padding:12px 16px;border-radius:16px;background:rgba(0,0,0,.25);font-weight:700;font-size:15px;min-height:46px;display:flex;gap:10px;align-items:center}
+.tip i{width:10px;height:10px;border-radius:50%;background:var(--acc);flex:none}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px;text-align:center}
+.kp b{font-size:22px;display:block}.kp small{color:var(--mute);font-size:13px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}
+.cat{position:relative;display:flex;align-items:center;gap:8px;padding:0 14px;min-height:48px;border-radius:99px;background:rgba(0,0,0,.25);overflow:hidden;text-align:left;border:1px solid transparent}
+.cat.on{border-color:var(--acc)}
+.cat .f{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#4a5a70,#5f6f86);border-radius:99px;min-width:44px}
+.cat span,.cat b,.cat small{position:relative}
+.cat span{flex:1;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat b{font-size:15px;white-space:nowrap}.cat small{font-size:13px;color:var(--mute);width:44px;text-align:right}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:12px}
+.row h2{margin:0}
+form,.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.f2{grid-column:1/-1}
+input,select{width:100%;min-height:52px;border-radius:99px;border:1px solid var(--line);background:#253246;padding:0 18px;font-size:17px;font-weight:700;text-align:center;-webkit-appearance:none;appearance:none}
+select{text-align-last:center}
+input::placeholder{color:#7d8ba0;font-weight:600}
+input[type=date]{display:flex;align-items:center;justify-content:center}
+.btn{min-height:52px;border-radius:99px;font-weight:800;font-size:17px;background:#3a4759;padding:0 20px}
+.btn.p{background:linear-gradient(180deg,#f3b06f,#e5924c);color:#1b1206;box-shadow:0 8px 24px rgba(240,163,94,.3)}
+.btn.s{min-height:44px;font-size:15px;padding:0 16px}
+.btn.d{background:rgba(255,90,95,.18);color:#ffb3b5}
+.list{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:18px;background:rgba(0,0,0,.22);text-align:left;width:100%}
+.it .n{color:var(--mute);font-weight:800;font-size:15px}
+.it b{font-size:16px}.it .a{font-size:17px;font-weight:800;text-align:right}
+.it small{grid-column:2/-1;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.empty{padding:22px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:18px}
+.search{max-width:220px;min-height:44px;font-size:16px;text-align:left}
+.more{display:block;margin:10px auto 0}
+dialog{border:1px solid var(--line);border-radius:26px;background:#1a2534;color:var(--ink);padding:20px;width:min(94vw,480px);max-height:86vh;max-height:86dvh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{margin-bottom:6px}
+dialog label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px 8px}
+.ic,.sw{display:flex;flex-wrap:wrap;gap:6px}
+.ic button{width:44px;height:44px;border-radius:12px;background:var(--glass);border:1px solid var(--line);display:grid;place-items:center}
+.ic button.on,.bodies button.on{border-color:var(--acc);background:rgba(240,163,94,.15)}
+.ic svg{width:24px;height:24px;stroke:var(--ink)}
+.sw button{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.2)}
+.sw button.on{border-color:var(--acc);box-shadow:0 0 0 3px rgba(240,163,94,.35)}
+.bodies{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.bodies button{border-radius:14px;background:var(--glass);border:1px solid var(--line);padding:6px 4px 8px;font-size:13px;color:var(--mute);font-weight:700}
+.bodies svg{width:100%;height:auto;display:block}
+.hist{display:grid;gap:4px;margin-top:8px;font-size:14px;color:var(--mute)}
+.hist div{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.2)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.acts .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#2c3b50;border:1px solid var(--line);padding:10px 12px 10px 18px;border-radius:99px;display:none;gap:12px;align-items:center;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.4);font-weight:700;font-size:15px;max-width:92vw}
+.toast.on{display:flex}
+.toast button{color:var(--acc);font-weight:800;min-height:36px;padding:0 8px}
+.note{font-size:13px;color:var(--mute);margin:10px 8px 0}
+.install{background:linear-gradient(160deg,#3a2c1c,#1c1710);border-color:rgba(240,163,94,.4)}
+.install ol{margin:8px 0 0;padding-left:22px;line-height:1.7}
+svg{stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:no-preference){.chip,.cat,.btn{transition:transform .12s}.chip:active,.cat:active,.btn:active{transform:scale(.97)}}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <div><h1 id="carName">Мой авто</h1><div class="sub" id="carSub">Нажми ⋯, чтобы выбрать машину</div></div>
+  <button class="ibtn" id="menuBtn" aria-label="Машина и настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+</div>
+
+<section class="panel install" id="install" hidden>
+  <h2>Установи на экран «Домой»</h2>
+  <div>Так приложение будет открываться с иконки, на весь экран и без интернета:</div>
+  <ol><li>Открой эту страницу в <b>Safari</b></li><li>Нажми <b>«Поделиться»</b> (квадрат со стрелкой)</li><li>Выбери <b>«На экран „Домой“»</b> → «Добавить»</li></ol>
+  <div class="acts"><button class="btn s" id="instHide">Понятно</button></div>
+</section>
+
+<section class="panel">
+  <div class="alert" id="alert"></div>
+  <div class="stats" id="stats"></div>
+  <div class="hero" id="hero"></div>
+  <div class="svcs" id="svcs"></div>
+</section>
+
+<section class="panel" id="addBox">
+  <h2 id="formTitle">Добавить запись</h2>
+  <form id="form" autocomplete="off">
+    <select id="fCat" aria-label="Категория"></select>
+    <input id="fAmt" inputmode="decimal" placeholder="Сумма €">
+    <select id="fSvc" class="f2" aria-label="Что заменили"></select>
+    <input id="fLit" inputmode="decimal" placeholder="Литры">
+    <input id="fOdo" inputmode="numeric" placeholder="Пробег, км">
+    <input id="fNote" placeholder="Комментарий">
+    <input id="fTag" placeholder="#тег">
+    <input id="fDate" type="date" class="f2" required aria-label="Дата">
+    <button type="button" class="btn" id="fCancel">Отмена</button>
+    <button type="submit" class="btn p">Сохранить</button>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="fuel">
+    <div class="gauge"><svg id="gauge" viewBox="0 0 240 170"></svg><div class="v"><b id="gv">—</b><small>л/100 км</small></div></div>
+    <div>
+      <div class="seg" id="fillSeg"><button data-n="5" class="on">5 заправок</button><button data-n="10">10</button><button data-n="0">все</button></div>
+      <div class="kp" id="kp"></div>
+    </div>
+  </div>
+  <svg id="chart" aria-label="График расхода по заправкам"></svg>
+  <div class="tip" id="tip"><i></i><span>Нажми на точку графика, чтобы увидеть заправку</span></div>
+</section>
+
+<section class="panel">
+  <div class="row"><h2>Расходы</h2><div class="seg" id="perSeg"><button data-p="all" class="on">Всё</button><button data-p="y">Год</button><button data-p="m">Месяц</button></div></div>
+  <div class="cats" id="cats"></div>
+</section>
+
+<section class="panel">
+  <div class="row"><h2>Журнал</h2><input class="search" id="q" type="search" placeholder="Поиск…"></div>
+  <div class="list" id="log"></div>
+  <button class="btn s more" id="moreBtn" hidden>Показать ещё</button>
+</section>
+</main>
+
+<div class="toast" id="toast"><span id="toastT"></span><button id="toastU">Отменить</button></div>
+
+<dialog id="svcDlg">
+  <h2 id="sdT">Узел</h2>
+  <div class="sub" id="sdS"></div>
+  <div class="acts"><button class="btn p" id="sDone">Заменил сегодня</button></div>
+  <label for="sCost">Сколько стоило, € (по желанию)</label><input id="sCost" inputmode="decimal" placeholder="€">
+  <div class="hist" id="sHist"></div>
+  <label for="sName">Название</label><input id="sName" placeholder="Например, масло в двигателе">
+  <label>Иконка</label><div class="ic" id="sIcons"></div>
+  <div class="g2">
+    <div><label for="sKm">Интервал, км</label><input id="sKm" inputmode="numeric" placeholder="—"></div>
+    <div><label for="sDays">Интервал, дней</label><input id="sDays" inputmode="numeric" placeholder="—"></div>
+    <div><label for="sLastKm">Последний раз, км</label><input id="sLastKm" inputmode="numeric" placeholder="км"></div>
+    <div><label for="sLastDate">Последний раз, дата</label><input id="sLastDate" type="date"></div>
+  </div>
+  <div class="note">Пустой интервал — не считать. Например, для страховки укажи только дни.</div>
+  <div class="acts"><button class="btn d" id="sDel">Удалить</button><button class="btn" id="sCancel">Закрыть</button><button class="btn p" id="sSave">Сохранить</button></div>
+</dialog>
+
+<dialog id="setDlg">
+  <h2>Моя машина</h2>
+  <div class="g2">
+    <div><label for="cMake">Марка</label><input id="cMake" list="makes" placeholder="Mini"></div>
+    <div><label for="cModel">Модель</label><input id="cModel" placeholder="Countryman"></div>
+    <div><label for="cYear">Год</label><input id="cYear" inputmode="numeric" placeholder="2012"></div>
+    <div><label for="cEng">Двигатель</label><input id="cEng" placeholder="1.6 бензин"></div>
+    <div><label for="cOdo">Текущий пробег, км</label><input id="cOdo" inputmode="numeric" placeholder="км"></div>
+    <div><label for="cPlate">Номер</label><input id="cPlate" placeholder="AA000AA"></div>
+  </div>
+  <datalist id="makes"></datalist>
+  <label>Кузов</label><div class="bodies" id="cBodies"></div>
+  <label>Цвет</label><div class="sw" id="cColors"></div>
+  <label for="cPhoto">Или своё фото машины</label><input id="cPhoto" type="file" accept="image/*">
+  <div class="acts"><button class="btn s" id="cNoPhoto">Убрать фото</button><button class="btn s" id="cPreset">Добавить все расходники</button></div>
+  <h2 style="margin-top:22px">Данные</h2>
+  <div class="note">Всё хранится только на этом телефоне. Если удалить иконку приложения, данные пропадут, поэтому иногда сохраняй резервную копию (например, в «Файлы» или iCloud Drive).</div>
+  <div class="acts"><button class="btn s" id="cExport">Сохранить копию</button><button class="btn s" id="cImpBtn">Загрузить копию</button><button class="btn s" id="cBadge">Значок на иконке</button></div>
+  <input type="file" id="cImp" accept=".json,application/json" hidden>
+  <div class="acts"><button class="btn" id="cClose">Закрыть</button><button class="btn p" id="cSave">Сохранить</button></div>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS=['Топливо','Сервис','Ремонт','Запчасти','Шины','Страховка','Виньетка/Платные дороги','Штрафы','Парковка','Мойка','Тюнинг','Другое'];
+const MAKES='Alfa Romeo,Audi,BMW,BYD,Chevrolet,Citroën,Cupra,Dacia,Fiat,Ford,Honda,Hyundai,Jaguar,Jeep,Kia,Lada,Land Rover,Lexus,Mazda,Mercedes-Benz,Mini,Mitsubishi,Nissan,Opel,Peugeot,Porsche,Renault,Seat,Škoda,Subaru,Suzuki,Tesla,Toyota,Volkswagen,Volvo'.split(',');
+const IC={
+drop:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+fan:'<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7s3 4-2 7M14 12c4 0 7 1 7 4s-4 3-7-2M12 14c0 4-1 7-4 7s-3-4 2-7M10 12c-4 0-7-1-7-4s4-3 7 2"/>',
+filter:'<path d="M4 4h16l-6 8v6l-4 2v-8z"/>',
+snow:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/>',
+battery:'<rect x="2" y="7" width="18" height="11" rx="2"/><path d="M22 11v3M6 12.5h4M8 10.5v4M14 12.5h3"/>',
+tire:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',
+fuel:'<path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M4 10h11M15 8l3 3v7a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
+shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+doc:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8.5 13l2.5 2.5 4.5-5"/>',
+road:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H17a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h8.5"/>',
+spark:'<path d="M12 2v5M10 7h4v4h-4zM11 11l-1 6 2 5 2-5-1-6"/>',
+brake:'<circle cx="12" cy="12" r="8"/><path d="M7 7.5a7 7 0 0 0 0 9M17 7.5a7 7 0 0 1 0 9"/><circle cx="12" cy="12" r="2"/>',
+disc:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+belt:'<circle cx="7" cy="8" r="4"/><circle cx="17" cy="16" r="4"/><path d="M4 11l10 8M10 5l10 8"/>',
+wiper:'<path d="M4 20L18 6M3 14a14 14 0 0 1 18-6"/>',
+wrench:'<path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 0-2-2z"/>',
+};
+const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7">${IC[k]||IC.wrench}</svg>`;
+const PRESET=[
+['Масло в двигателе','drop',15000,365],['Масляный фильтр','filter',15000,365],['Воздушный фильтр','fan',30000,730],['Салонный фильтр','fan',15000,365],['Топливный фильтр','fuel',60000,null],
+['Свечи зажигания','spark',60000,null],['Колодки передние','brake',30000,null],['Колодки задние','brake',50000,null],['Тормозные диски','disc',80000,null],['Тормозная жидкость','brake',null,730],
+['Антифриз','snow',60000,1460],['Ремень / цепь ГРМ','belt',90000,1825],['Масло в коробке','gear',60000,null],['Аккумулятор','battery',null,1825],['Шины (сезонная смена)','tire',null,180],
+['Щётки стеклоочистителя','wiper',null,365],['Страховка','shield',null,365],['Техосмотр','doc',null,730],['Виньетка','road',null,365]];
+
+// ---- кузова: силуэты, перед слева
+const W='L341 150A36 36 0 0 0 269 150L131 150A36 36 0 0 0 59 150Z';
+const BODIES={
+sedan:['Седан','M22 150L22 118Q24 102 44 98L120 90L160 58Q170 52 184 52L262 52Q276 52 286 60L318 88L366 94Q380 98 380 116L380 150'+W,'M132 90L166 62Q172 58 182 58L222 58L222 90ZM230 58L260 58Q270 58 278 64L306 90L230 90Z'],
+hatch:['Хэтчбек','M22 150L22 118Q24 102 44 98L120 90L160 56Q170 50 184 50L300 50Q318 50 326 62L356 96Q370 102 370 118L370 150'+W,'M132 90L166 60Q172 56 182 56L232 56L232 90ZM240 56L298 56Q310 56 316 64L336 90L240 90Z'],
+wagon:['Универсал','M22 150L22 118Q24 102 44 98L120 90L160 56Q170 50 184 50L330 50Q344 50 350 60L372 98Q380 104 380 118L380 150'+W,'M132 90L166 60Q172 56 182 56L226 56L226 90ZM234 56L290 56L290 90L234 90ZM298 56L328 56Q338 56 342 64L356 90L298 90Z'],
+suv:['Кроссовер','M20 150L20 112Q22 96 42 92L112 84L150 44Q158 36 172 36L318 36Q334 36 342 48L368 90Q380 96 380 112L380 150'+W,'M126 84L158 48Q164 42 174 42L236 42L236 84ZM244 42L314 42Q326 42 332 50L354 84L244 84Z'],
+coupe:['Купе','M22 150L22 120Q24 104 44 100L130 92L178 62Q188 56 202 56L256 56Q272 56 290 70L326 94L366 98Q380 102 380 118L380 150'+W,'M144 92L182 66Q188 62 198 62L250 62Q262 62 274 70L304 92Z'],
+van:['Минивэн','M20 150L20 108Q22 94 40 88L96 78L140 40Q148 32 162 32L350 32Q368 32 372 50L380 100L380 150'+W,'M110 78L146 44Q152 38 162 38L214 38L214 78ZM222 38L290 38L290 78L222 78ZM298 38L352 38Q362 38 364 50L368 78L298 78Z'],
+pickup:['Пикап','M20 150L20 112Q22 96 42 92L110 84L146 46Q154 38 168 38L226 38Q236 38 236 48L236 92L380 92L380 150'+W,'M124 84L152 50Q158 44 168 44L226 44L226 84Z'],
+};
+const COLORS=['#f2f4f7','#b8bec7','#6b7480','#1d2127','#1f4fa8','#14284d','#b3202a','#2f6b45','#d8c7a5','#f2c230','#e46a1f','#6b4630'];
+let gid=0;
+function carSVG(body,color,small){
+  const b=BODIES[body]||BODIES.hatch,id='c'+(gid++);
+  return `<svg viewBox="0 0 400 190" aria-label="${esc(b[0])}"><defs><linearGradient id="s${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient><linearGradient id="g${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a819c"/><stop offset="1" stop-color="#18222f"/></linearGradient></defs>
+  ${small?'':'<ellipse cx="200" cy="172" rx="180" ry="11" fill="#000" opacity=".4"/>'}
+  <path d="${b[1]}" fill="${color}"/><path d="${b[1]}" fill="url(#s${id})"/><path d="${b[2]}" fill="url(#g${id})"/>
+  <path d="M30 112H370" stroke="#000" stroke-opacity=".18" stroke-width="2"/><path d="M24 108h18v10H25z" fill="#ffe2b8"/><path d="M364 104h14l1 12h-15z" fill="#ff5f55"/>
+  <g fill="#11161e"><circle cx="95" cy="150" r="30"/><circle cx="305" cy="150" r="30"/></g><g fill="none" stroke="#aab4c2" stroke-width="5"><circle cx="95" cy="150" r="17"/><circle cx="305" cy="150" r="17"/></g><g fill="#5fd3c4"><circle cx="95" cy="150" r="5"/><circle cx="305" cy="150" r="5"/></g></svg>`;
+}
+
+// ---- даты и числа
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const days=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const fdate=s=>{const d=pd(s);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()};
+const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:null};
+const fmt=(n,d=0)=>n==null||!isFinite(n)?'—':n.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const eur=n=>'€'+fmt(n,2);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+// ---- хранение (на телефоне)
+const S={exp:{},svc:{},cfg:{},fillN:5,per:'all',cat:null,q:'',shown:30,edit:null};
+const LK='moy-avto-v1';
+try{const c=JSON.parse(localStorage.getItem(LK)||'null');if(c){S.exp=c.exp||{};S.svc=c.svc||{};S.cfg=c.cfg||{}}}catch(e){}
+const save=()=>{try{localStorage.setItem(LK,JSON.stringify({exp:S.exp,svc:S.svc,cfg:S.cfg}))}catch(e){toast('Не удалось сохранить: память переполнена (попробуй убрать фото)')}};
+try{navigator.storage?.persist?.()}catch(e){}
+const put=(kind,id,obj)=>{if(kind==='cfg')S.cfg=obj;else if(obj)S[kind][id]=obj;else delete S[kind][id];save();render()};
+
+// ---- расчёты
+const all=()=>Object.values(S.exp).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.odo||0)-(a.odo||0)||(b.ts||0)-(a.ts||0));
+const odoNow=()=>Math.max(num(S.cfg.odo)||0,...Object.values(S.exp).map(e=>num(e.odo)||0),...Object.values(S.svc).map(s=>num(s.lastKm)||0));
+const fills=()=>Object.values(S.exp).filter(e=>e.cat==='Топливо'&&num(e.odo)&&num(e.lit)).sort((a,b)=>a.odo-b.odo);
+const fillStats=()=>{const f=fills(),r=[];for(let i=1;i<f.length;i++){const km=f[i].odo-f[i-1].odo;if(km>0)r.push({...f[i],km,c:f[i].lit/km*100})}return r};
+const inPer=e=>{if(S.per==='all')return true;const lim=addDays(today(),S.per==='y'?-365:-30);return(e.date||'')>=lim};
+
+function svcState(s){
+  const now=odoNow(),t=today();let pct=null,txt=[],st='';
+  if(num(s.km)&&num(s.lastKm)!=null){const left=s.lastKm+s.km-now;pct=Math.min(pct??1,left/s.km);txt.push((left<0?'просрочено '+fmt(-left):'через '+fmt(left))+' км')}
+  if(num(s.days)&&s.lastDate){const left=days(t,addDays(s.lastDate,s.days));pct=Math.min(pct??1,left/s.days);txt.push((left<0?'просрочено '+fmt(-left):fmt(left))+' дн.')}
+  if(!txt.length)txt.push(s.lastDate?'сделано '+fdate(s.lastDate):'не заполнено');
+  else if(pct<0)st='bad';else if(pct<.1)st='warn';
+  return{txt:txt.join(' / '),pct:pct==null?2:Math.max(0,Math.min(1,pct)),st};
+}
+
+// ---- шапка
+function renderTop(){
+  const c=S.cfg,name=[c.make,c.model].filter(Boolean).join(' ');
+  $('#carName').textContent=name||'Мой авто';
+  $('#carSub').textContent=[c.year,c.eng,c.plate].filter(Boolean).join(' · ')||'Нажми ⋯, чтобы выбрать машину';
+  document.title=name||'Мой авто';
+}
+let heroKey;
+function renderHero(){
+  const c=S.cfg,k=[c.photo,c.body,c.color].join('|');if(k===heroKey)return;heroKey=k;
+  $('#hero').innerHTML=(c.photo&&String(c.photo).startsWith('data:image/')?`<img src="${esc(c.photo)}" alt="Фото машины">`:carSVG(c.body||'hatch',c.color||COLORS[0]))+'<button class="ph" id="phBtn">Изменить машину</button>';
+}
+function renderAlert(){
+  const L=Object.values(S.svc).map(s=>({s,x:svcState(s)})).filter(o=>o.x.st).sort((a,b)=>a.x.pct-b.x.pct);
+  $('#alert').innerHTML=L.slice(0,4).map(({s,x})=>`<button class="${x.st==='bad'?'':'w'}" data-svc="${esc(s.id)}"><i></i><span>${esc(s.name)}</span><small>${esc(x.txt)}</small></button>`).join('');
+  try{if(S.cfg.badge&&navigator.setAppBadge){L.length?navigator.setAppBadge(L.length):navigator.clearAppBadge()}}catch(e){}
+}
+function renderStats(){
+  const ex=Object.values(S.exp),tot=ex.reduce((s,e)=>s+(num(e.amt)||0),0);
+  const odos=ex.map(e=>num(e.odo)).filter(Boolean),now=odoNow(),first=odos.length?Math.min(...odos):null,run=first!=null?now-first:null;
+  const dates=ex.map(e=>e.date).filter(Boolean).sort(),span=dates.length?days(dates[0],today()):null;
+  const fu=ex.filter(e=>e.cat==='Топливо'),fAmt=fu.reduce((s,e)=>s+(num(e.amt)||0),0),fLit=fu.reduce((s,e)=>s+(num(e.lit)||0),0);
+  const fs=fillStats(),kmF=fs.reduce((s,x)=>s+x.km,0),litF=fs.reduce((s,x)=>s+x.lit,0),avg=kmF?litF/kmF*100:null;
+  const cell=(l,v,u,sub='')=>`<div><small>${l}</small><b>${v}</b><i>${u}</i>${sub?`<em>${sub}</em>`:''}</div>`;
+  $('#stats').innerHTML=[cell('Всего потрачено',fmt(tot,2),'€'),cell('Пробег учёта',fmt(run),'км',span!=null?fmt(span)+' дн.':''),cell('Текущий пробег',now?fmt(now):'—','км'),
+    cell('Стоимость км',run?fmt(tot/run,2):'—','€/км'),cell('Топливо на км',run&&fAmt?fmt(fAmt/run,2):'—','€/км'),cell('Средний расход',fmt(avg,2),'л/100'),cell('Цена топлива',fLit?fmt(fAmt/fLit,2):'—','€/л')].join('');
+}
+function renderSvc(){
+  const L=Object.values(S.svc).map(s=>({s,x:svcState(s)})).sort((a,b)=>a.x.pct-b.x.pct||(a.s.ts||0)-(b.s.ts||0));
+  $('#svcs').innerHTML=L.map(({s,x})=>`<button class="chip ${x.st}" data-svc="${esc(s.id)}">${icon(s.icon)}<div><b>${esc(s.name)}</b><span>${esc(x.txt)}</span></div>${x.pct>1?'':`<div class="bar"><i style="width:${(x.pct*100).toFixed(0)}%"></i></div>`}</button>`).join('')
+   +`<button class="chip add" id="svcAdd">+ своё напоминание</button>`+(L.length?'':`<button class="chip add" id="svcPreset">Добавить все расходники</button>`);
+}
+
+// ---- топливо
+let chartSel=null;
+function renderFuel(){
+  const fs=fillStats(),sel=S.fillN?fs.slice(-S.fillN):fs,km=sel.reduce((s,x)=>s+x.km,0),lit=sel.reduce((s,x)=>s+x.lit,0),avg=km?lit/km*100:null;
+  const vals=sel.map(x=>x.c),mn=Math.max(0,Math.min(vals.length?Math.floor(Math.min(...vals)-1):4,5)),mx=Math.max(vals.length?Math.ceil(Math.max(...vals)+1):12,mn+4);
+  const cx=120,cy=120,R=95,a0=Math.PI*1.15,a1=-Math.PI*.15,ang=v=>a0+(a1-a0)*Math.max(0,Math.min(1,(v-mn)/(mx-mn))),P=(a,r)=>[cx+r*Math.cos(a),cy-r*Math.sin(a)];
+  const[x0,y0]=P(a0,R),[x1,y1]=P(a1,R);let ticks='';
+  for(let i=0;i<=10;i++){const a=a0+(a1-a0)*i/10,[p,q]=P(a,R-8),[r,t]=P(a,R-(i%5?16:22));ticks+=`<line x1="${p}" y1="${q}" x2="${r}" y2="${t}" stroke="#93a1b4" stroke-width="${i%5?1.5:2.5}"/>`}
+  const na=avg!=null?ang(avg):a0,[nx,ny]=P(na,R-26),[mx0,my0]=P(na,R-48);
+  $('#gauge').innerHTML=`<defs><linearGradient id="ga" x1="0" x2="1"><stop offset="0" stop-color="#6d7b8f"/><stop offset=".6" stop-color="#9aa6b6"/><stop offset="1" stop-color="#f0a35e"/></linearGradient></defs><path d="M${x0} ${y0}A${R} ${R} 0 1 1 ${x1} ${y1}" fill="none" stroke="url(#ga)" stroke-width="8"/>${ticks}${avg!=null?`<line x1="${mx0}" y1="${my0}" x2="${nx}" y2="${ny}" stroke="#fff" stroke-width="4"/>`:''}<text x="${x0}" y="166" fill="#cfd7e2" font-size="14" font-weight="700" text-anchor="middle">${fmt(mn,1)}</text><text x="${x1}" y="166" fill="#cfd7e2" font-size="14" font-weight="700" text-anchor="middle">${fmt(mx,1)}</text>`;
+  $('#gv').textContent=avg!=null?fmt(avg,2):'—';
+  $('#kp').innerHTML=[[sel.length,'заправок'],[vals.length?fmt(Math.min(...vals),1):'—','мин. л/100'],[vals.length?fmt(Math.max(...vals),1):'—','макс. л/100'],[fmt(km),'км']].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('');
+  drawChart(sel,avg);
+}
+function drawChart(sel,avg){
+  const svg=$('#chart'),W=svg.clientWidth||320,H=220,pl=40,pr=14,pt=16,pb=30;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  if(!sel.length){svg.innerHTML=`<text x="${W/2}" y="104" fill="#93a1b4" font-size="15" text-anchor="middle">Внеси две заправки с литрами и пробегом —</text><text x="${W/2}" y="126" fill="#93a1b4" font-size="15" text-anchor="middle">здесь появится график расхода</text>`;return}
+  const v=sel.map(x=>x.c),lo=Math.min(...v,avg)-.5,hi=Math.max(...v,avg)+.5;
+  const X=i=>sel.length===1?W/2:pl+(W-pl-pr)*i/(sel.length-1),Y=c=>pt+(H-pt-pb)*(1-(c-lo)/(hi-lo));
+  let g='';for(let k=0;k<=4;k++){const c=lo+(hi-lo)*k/4,y=Y(c);g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.08)"/><text x="${pl-6}" y="${y+4}" fill="#93a1b4" font-size="12" text-anchor="end">${fmt(c,1)}</text>`}
+  let d='';sel.forEach((x,i)=>{const px=X(i),py=Y(x.c);if(!i)d=`M${px} ${py}`;else{const qx=X(i-1),qy=Y(sel[i-1].c),m=(px-qx)/2;d+=`C${qx+m} ${qy} ${px-m} ${py} ${px} ${py}`}});
+  const step=Math.ceil(sel.length/5),lab=sel.map((x,i)=>i%step&&i!==sel.length-1?'':`<text x="${X(i)}" y="${H-8}" fill="#93a1b4" font-size="12" text-anchor="middle">${esc(fdate(x.date).slice(0,5))}</text>`).join('');
+  const pts=sel.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.c)}" r="${chartSel===x.id?8:6}" fill="${x.c>avg?'#f0a35e':'#5fd3c4'}" stroke="#0f1620" stroke-width="2.5"/><circle data-pt="${i}" cx="${X(i)}" cy="${Y(x.c)}" r="22" fill="transparent"/>`).join('');
+  svg.innerHTML=g+`<line x1="${pl}" x2="${W-pr}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="#cfd7e2" stroke-dasharray="6 6" opacity=".6"/><path d="${d}" fill="none" stroke="#aab4c2" stroke-width="3"/>`+lab+pts;
+  svg.onclick=e=>{const i=e.target.dataset?.pt;if(i==null)return;const x=sel[+i];chartSel=x.id;
+    $('#tip').innerHTML=`<i style="background:${x.c>avg?'var(--acc)':'var(--teal)'}"></i><span>${esc(fmt(x.c,2))} л/100 · ${esc(fmt(x.km))} км / ${esc(fmt(x.lit,1))} л · ${esc(fdate(x.date))} · ${x.c>avg?'выше среднего':'ниже среднего'}</span>`;drawChart(sel,avg)};
+}
+
+// ---- категории и журнал
+function renderCats(){
+  const ex=Object.values(S.exp).filter(inPer),tot=ex.reduce((s,e)=>s+(num(e.amt)||0),0),by={};
+  ex.forEach(e=>by[e.cat]=(by[e.cat]||0)+(num(e.amt)||0));
+  const L=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  $('#cats').innerHTML=L.length?L.map(([c,v])=>`<button class="cat ${S.cat===c?'on':''}" data-cat="${esc(c)}"><div class="f" style="width:${tot?(v/tot*100).toFixed(1):0}%"></div><span>${esc(c)}</span><b>${eur(v)}</b><small>${tot?fmt(v/tot*100,1):0}%</small></button>`).join('')
+   :'<div class="empty">Пока нет расходов за этот период.</div>';
+}
+function renderLog(){
+  const q=S.q.toLowerCase(),svcName=id=>S.svc[id]?.name||'';
+  const L=all().filter(inPer).filter(e=>!S.cat||e.cat===S.cat).filter(e=>!q||[e.cat,e.note,e.tag,e.amt,e.date,svcName(e.svc)].join(' ').toLowerCase().includes(q));
+  $('#log').innerHTML=L.slice(0,S.shown).map((e,i)=>`<button class="it" data-exp="${esc(e.id)}"><span class="n">#${L.length-i}</span><b>${esc(e.svc&&svcName(e.svc)?svcName(e.svc):e.cat)}</b><span class="a">${e.amt?eur(num(e.amt)):''}</span><small>${esc(fdate(e.date))}${e.odo?' · '+fmt(e.odo)+' км':''}${e.lit?' · '+fmt(e.lit,2)+' л':''}${e.lit&&e.amt?' · '+fmt(e.amt/e.lit,3)+' €/л':''}${e.svc?' · '+esc(e.cat):''}${e.note?' · '+esc(e.note):''}${e.tag?' · '+esc(e.tag):''}</small></button>`).join('')
+   ||`<div class="empty">${Object.keys(S.exp).length?'Ничего не найдено'+(S.cat?' в «'+esc(S.cat)+'». Нажми на категорию ещё раз, чтобы снять фильтр.':''):'Журнал пуст. Здесь будет вся история: заправки, замены, ремонты.'}</div>`;
+  $('#moreBtn').hidden=L.length<=S.shown;
+}
+function render(){renderTop();renderHero();renderAlert();renderStats();renderSvc();renderFuel();renderCats();renderLog();fillSvcSelect()}
+
+// ---- форма записи
+$('#fCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+function fillSvcSelect(){const v=$('#fSvc').value;$('#fSvc').innerHTML='<option value="">Что заменили? (необязательно)</option>'+Object.values(S.svc).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');$('#fSvc').value=S.svc[v]?v:''}
+const fuelUI=()=>{const f=$('#fCat').value==='Топливо';$('#fLit').hidden=!f;$('#fSvc').hidden=f;$('#fOdo').classList.toggle('f2',!f)};
+function resetForm(){
+  S.edit=null;$('#formTitle').textContent='Добавить запись';$('#fCancel').textContent='Отмена';$('#fCancel').dataset.del='';
+  $('#fCat').value=all()[0]?.cat||'Топливо';['#fAmt','#fLit','#fNote','#fTag','#fSvc'].forEach(s=>$(s).value='');
+  const o=odoNow();$('#fOdo').value=o||'';$('#fDate').value=today();fuelUI();
+}
+$('#fCat').onchange=fuelUI;
+$('#fSvc').onchange=()=>{if($('#fSvc').value&&$('#fCat').value==='Топливо')$('#fCat').value='Сервис';fuelUI()};
+function markSvc(sid,odo,date){const s=S.svc[sid];if(!s)return null;if(s.lastDate&&date<s.lastDate)return null;const prev={...s};put('svc',sid,{...s,lastKm:odo??s.lastKm,lastDate:date});return prev}
+$('#form').onsubmit=e=>{
+  e.preventDefault();
+  const amt=num($('#fAmt').value),cat=$('#fCat').value,sid=cat==='Топливо'?'':$('#fSvc').value;
+  if(amt==null&&!sid){$('#fAmt').focus();toast('Укажи сумму');return}
+  const old=S.edit?S.exp[S.edit]:null,id=old?.id||uid();
+  let tag=$('#fTag').value.trim();if(tag&&!tag.startsWith('#'))tag='#'+tag;
+  const o={id,cat,amt:amt??0,lit:cat==='Топливо'?num($('#fLit').value):null,odo:num($('#fOdo').value),note:$('#fNote').value.trim(),tag,svc:sid||null,date:$('#fDate').value||today(),ts:old?.ts||Date.now()};
+  put('exp',id,o);const prevSvc=sid?markSvc(sid,o.odo,o.date):null;
+  toast(old?'Запись изменена':'Сохранено',()=>{put('exp',id,old||null);if(prevSvc)put('svc',prevSvc.id,prevSvc)});resetForm();
+};
+$('#fCancel').onclick=()=>{if(S.edit&&$('#fCancel').dataset.del==='1'){const e=S.exp[S.edit];if(e){put('exp',e.id,null);toast('Запись удалена',()=>put('exp',e.id,e))}}resetForm()};
+function editExp(id){
+  const e=S.exp[id];if(!e)return;S.edit=id;
+  $('#formTitle').textContent='Изменить запись';$('#fCat').value=e.cat;$('#fAmt').value=e.amt||'';$('#fLit').value=e.lit??'';$('#fOdo').value=e.odo??'';$('#fNote').value=e.note||'';$('#fTag').value=e.tag||'';$('#fDate').value=e.date||today();$('#fSvc').value=S.svc[e.svc]?e.svc:'';
+  $('#fCancel').textContent='Удалить';$('#fCancel').dataset.del='1';fuelUI();$('#addBox').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ---- уведомление внизу
+let tT=null,tU=null;
+function toast(t,undo){$('#toastT').textContent=t;tU=undo;$('#toastU').hidden=!undo;$('#toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('on'),5000)}
+$('#toastU').onclick=()=>{tU&&tU();tU=null;$('#toast').classList.remove('on')};
+
+// ---- окно узла
+let svcEdit=null,svcIcon='wrench';
+const icBox=()=>{$('#sIcons').innerHTML=Object.keys(IC).map(k=>`<button type="button" data-ic="${k}" class="${k===svcIcon?'on':''}" aria-label="${k}">${icon(k)}</button>`).join('')};
+function openSvc(id){
+  const s=id?S.svc[id]:null;svcEdit=id||null;svcIcon=s?.icon||'wrench';icBox();
+  $('#sdT').textContent=s?s.name:'Новое напоминание';$('#sdS').textContent=s?svcState(s).txt:'Например: замена ремня генератора каждые 60 000 км';
+  $('#sName').value=s?.name||'';$('#sKm').value=s?.km??'';$('#sDays').value=s?.days??'';$('#sLastKm').value=s?.lastKm??'';$('#sLastDate').value=s?.lastDate||'';$('#sCost').value='';
+  const H=s?all().filter(e=>e.svc===s.id):[];
+  $('#sHist').innerHTML=H.length?'<div style="background:none;padding:4px 8px 0">История замен</div>'+H.slice(0,8).map(e=>`<div><span>${esc(fdate(e.date))}${e.odo?' · '+fmt(e.odo)+' км':''}</span><b>${e.amt?eur(e.amt):''}</b></div>`).join(''):'';
+  $('#sDel').hidden=!s;$('#sDone').hidden=!s;$('#svcDlg').showModal();
+}
+$('#sIcons').onclick=e=>{const b=e.target.closest('[data-ic]');if(b){svcIcon=b.dataset.ic;icBox()}};
+const svcFromForm=()=>({id:svcEdit||uid(),name:$('#sName').value.trim()||'Без названия',icon:svcIcon,km:num($('#sKm').value),days:num($('#sDays').value),lastKm:num($('#sLastKm').value),lastDate:$('#sLastDate').value||null,ts:(svcEdit&&S.svc[svcEdit]?.ts)||Date.now()});
+$('#sSave').onclick=()=>{const s=svcFromForm();put('svc',s.id,s);$('#svcDlg').close()};
+$('#sDone').onclick=()=>{const s=svcFromForm(),o=odoNow()||null,t=today(),id=uid();s.lastKm=o;s.lastDate=t;put('svc',s.id,s);
+  put('exp',id,{id,cat:'Сервис',amt:num($('#sCost').value)||0,lit:null,odo:o,note:'',tag:'',svc:s.id,date:t,ts:Date.now()});$('#svcDlg').close();toast('Записано: '+s.name)};
+$('#sDel').onclick=()=>{const s=S.svc[svcEdit];if(s){put('svc',s.id,null);toast('Удалено',()=>put('svc',s.id,s))}$('#svcDlg').close()};
+$('#sCancel').onclick=()=>$('#svcDlg').close();
+function addPreset(){PRESET.forEach(([name,ic,km,d],i)=>{if(Object.values(S.svc).some(s=>s.name===name))return;const id=uid();S.svc[id]={id,name,icon:ic,km,days:d,lastKm:null,lastDate:null,ts:Date.now()+i}});save();render();toast('Готово! Нажми на каждый пункт и укажи, когда менял')}
+
+// ---- окно машины
+let newPhoto,cBody,cColor;
+const bodyBox=()=>{$('#cBodies').innerHTML=Object.entries(BODIES).map(([k,b])=>`<button type="button" data-body="${k}" class="${k===cBody?'on':''}">${carSVG(k,cColor,1)}${b[0]}</button>`).join('')};
+const colorBox=()=>{$('#cColors').innerHTML=COLORS.map(c=>`<button type="button" data-color="${c}" class="${c===cColor?'on':''}" style="background:${c}" aria-label="Цвет ${c}"></button>`).join('')};
+$('#makes').innerHTML=MAKES.map(m=>`<option value="${esc(m)}">`).join('');
+function openSet(){
+  const c=S.cfg;['make','model','year','eng','odo','plate'].forEach(k=>$('#c'+k[0].toUpperCase()+k.slice(1)).value=c[k]??'');
+  cBody=c.body||'hatch';cColor=c.color||COLORS[0];bodyBox();colorBox();$('#cPhoto').value='';newPhoto=undefined;
+  $('#cBadge').hidden=!('setAppBadge' in navigator);$('#setDlg').showModal();
+}
+$('#cBodies').onclick=e=>{const b=e.target.closest('[data-body]');if(b){cBody=b.dataset.body;bodyBox()}};
+$('#cColors').onclick=e=>{const b=e.target.closest('[data-color]');if(b){cColor=b.dataset.color;colorBox();bodyBox()}};
+$('#cPhoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,1000/img.width),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);newPhoto=c.toDataURL('image/jpeg',.75);URL.revokeObjectURL(u);toast('Фото выбрано — нажми «Сохранить»')};img.src=u};
+$('#cNoPhoto').onclick=()=>{newPhoto=null;toast('Фото будет убрано после «Сохранить»')};
+$('#cPreset').onclick=()=>{addPreset();$('#setDlg').close()};
+$('#cSave').onclick=()=>{const c={...S.cfg,make:$('#cMake').value.trim(),model:$('#cModel').value.trim(),year:$('#cYear').value.trim(),eng:$('#cEng').value.trim(),odo:num($('#cOdo').value),plate:$('#cPlate').value.trim(),body:cBody,color:cColor};
+  if(newPhoto!==undefined)c.photo=newPhoto;put('cfg',null,c);$('#setDlg').close();if(!Object.keys(S.svc).length)addPreset()};
+$('#cClose').onclick=()=>$('#setDlg').close();
+$('#cExport').onclick=async()=>{
+  const name='moy-avto-'+today()+'.json',blob=new Blob([JSON.stringify({app:'moy-avto',v:1,cfg:S.cfg,exp:Object.values(S.exp),svc:Object.values(S.svc)})],{type:'application/json'});
+  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
+};
+$('#cImpBtn').onclick=()=>$('#cImp').click();
+$('#cImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());let n=0;
+  (d.exp||[]).forEach(x=>{if(x&&x.cat){const id=String(x.id||uid());S.exp[id]={id,cat:String(x.cat),amt:num(x.amt)??0,lit:num(x.lit),odo:num(x.odo),note:String(x.note||''),tag:String(x.tag||''),svc:x.svc?String(x.svc):null,date:String(x.date||today()).slice(0,10),ts:x.ts||Date.now()};n++}});
+  (d.svc||[]).forEach(s=>{if(s&&s.name){const id=String(s.id||uid());S.svc[id]={id,name:String(s.name),icon:IC[s.icon]?s.icon:'wrench',km:num(s.km),days:num(s.days),lastKm:num(s.lastKm),lastDate:s.lastDate?String(s.lastDate).slice(0,10):null,ts:s.ts||Date.now()}}});
+  if(d.cfg&&typeof d.cfg==='object')S.cfg={...S.cfg,...d.cfg};
+  save();heroKey=null;render();toast('Загружено записей: '+n);$('#setDlg').close()}catch(err){toast('Не получилось прочитать файл')}e.target.value=''};
+$('#cBadge').onclick=async()=>{try{const p=await Notification.requestPermission();if(p==='granted'){put('cfg',null,{...S.cfg,badge:true});toast('На иконке будет число того, что пора менять')}else toast('Разрешение не дано')}catch(e){toast('Не поддерживается на этом устройстве')}};
+
+// ---- события
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-svc],[data-exp],[data-cat],#svcAdd,#svcPreset,#phBtn');if(!t)return;
+  if(t.dataset.svc)openSvc(t.dataset.svc);else if(t.dataset.exp)editExp(t.dataset.exp);
+  else if(t.dataset.cat){S.cat=S.cat===t.dataset.cat?null:t.dataset.cat;S.shown=30;renderCats();renderLog()}
+  else if(t.id==='svcAdd')openSvc(null);else if(t.id==='svcPreset')addPreset();else if(t.id==='phBtn')openSet();
+});
+$('#fillSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.fillN=+b.dataset.n;[...$('#fillSeg').children].forEach(x=>x.classList.toggle('on',x===b));chartSel=null;renderFuel()};
+$('#perSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.per=b.dataset.p;[...$('#perSeg').children].forEach(x=>x.classList.toggle('on',x===b));renderCats();renderLog()};
+$('#q').oninput=e=>{S.q=e.target.value;S.shown=30;renderLog()};
+$('#moreBtn').onclick=()=>{S.shown+=30;renderLog()};
+$('#menuBtn').onclick=openSet;
+const chartRO=new ResizeObserver(()=>renderFuel());chartRO.observe($('#chart'));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+
+// подсказка по установке (только в Safari, не с иконки)
+const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+let instHidden=false;try{instHidden=localStorage.getItem('inst-hide')==='1'}catch(e){}
+$('#install').hidden=standalone||instHidden;
+$('#instHide').onclick=()=>{$('#install').hidden=true;try{localStorage.setItem('inst-hide','1')}catch(e){}};
+
+fillSvcSelect();resetForm();render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
