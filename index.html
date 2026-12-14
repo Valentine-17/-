@@ -452,7 +452,7 @@ $('#sDone').onclick=()=>{const s=svcFromForm(),o=odoNow()||null,t=today(),id=uid
   put('exp',id,{id,cat:'Сервис',amt:num($('#sCost').value)||0,lit:null,odo:o,note:'',tag:'',svc:s.id,date:t,ts:Date.now()});$('#svcDlg').close();toast('Записано: '+s.name)};
 $('#sDel').onclick=()=>{const s=S.svc[svcEdit];if(s){put('svc',s.id,null);toast('Удалено',()=>put('svc',s.id,s))}$('#svcDlg').close()};
 $('#sCancel').onclick=()=>$('#svcDlg').close();
-function addPreset(){PRESET.forEach(([name,ic,km,d],i)=>{if(Object.values(S.svc).some(s=>s.name===name))return;const id=uid();S.svc[id]={id,name,icon:ic,km,days:d,lastKm:null,lastDate:null,ts:Date.now()+i}});save();render();toast('Готово! Нажми на каждый пункт и укажи, когда менял')}
+function addPreset(){PRESET.forEach(([name,ic,km,d],i)=>{if(Object.values(S.svc).some(s=>s.name===name))return;const id=uid();S.svc[id]={id,name,icon:ic,km,days:d,lastKm:null,lastDate:null,ts:i+1}});save();render();toast('Готово! Нажми на каждый пункт и укажи, когда менял')}
 
 // ---- окно машины
 let newPhoto,cBody,cColor;
