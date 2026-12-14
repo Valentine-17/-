@@ -114,8 +114,9 @@ dialog label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px 8p
 .bodies button{border-radius:14px;background:var(--glass);border:1px solid var(--line);padding:6px 4px 8px;font-size:13px;color:var(--mute);font-weight:700}
 .bodies svg{width:100%;height:auto;display:block}
 .hist{display:grid;gap:4px;margin-top:8px;font-size:14px;color:var(--mute)}
+.hist button{display:flex;width:100%;text-align:left;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.2);min-height:44px;color:var(--ink)}.hist button span:last-child{color:var(--acc);font-size:13px}
 .hist div{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.2)}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.acts .btn{flex:1}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.acts .btn{flex:1;padding:0 10px;white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#2c3b50;border:1px solid var(--line);padding:10px 12px 10px 18px;border-radius:99px;display:none;gap:12px;align-items:center;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.4);font-weight:700;font-size:15px;max-width:92vw}
 .toast.on{display:flex}
 .toast button{color:var(--acc);font-weight:800;min-height:36px;padding:0 8px}
@@ -211,6 +212,21 @@ svg{stroke-linecap:round;stroke-linejoin:round}
   <div class="acts"><button class="btn d" id="sDel">Удалить</button><button class="btn" id="sCancel">Закрыть</button><button class="btn p" id="sSave">Сохранить</button></div>
 </dialog>
 
+<dialog id="expDlg">
+  <h2>Изменить запись</h2>
+  <div class="g2">
+    <div><label for="eCat">Категория</label><select id="eCat"></select></div>
+    <div><label for="eAmt" id="eAmtL">Сумма</label><input id="eAmt" inputmode="decimal" placeholder="0"></div>
+    <div class="f2" id="eSvcW"><label for="eSvc">Что заменили</label><select id="eSvc"></select></div>
+    <div id="eLitW"><label for="eLit">Литры</label><input id="eLit" inputmode="decimal" placeholder="л"></div>
+    <div><label for="eOdo">Пробег, км</label><input id="eOdo" inputmode="numeric" placeholder="км"></div>
+    <div><label for="eDate">Дата</label><input id="eDate" type="date"></div>
+    <div><label for="eNote">Комментарий</label><input id="eNote" placeholder="—"></div>
+    <div><label for="eTag">Тег</label><input id="eTag" placeholder="#тег"></div>
+  </div>
+  <div class="acts"><button class="btn d" id="eDel">Удалить</button><button class="btn" id="eClose">Закрыть</button><button class="btn p" id="eSave">Сохранить</button></div>
+</dialog>
+
 <dialog id="setDlg">
   <h2>Моя машина</h2>
   <div class="g2">
@@ -231,7 +247,7 @@ svg{stroke-linecap:round;stroke-linejoin:round}
   <div class="note">Всё хранится только на этом телефоне. Если удалить иконку приложения, данные пропадут, поэтому иногда сохраняй резервную копию (например, в «Файлы» или iCloud Drive).</div>
   <div class="acts"><button class="btn s" id="cExport">Сохранить копию</button><button class="btn s" id="cImpBtn">Загрузить копию</button><button class="btn s" id="cBadge">Значок на иконке</button></div>
   <input type="file" id="cImp" accept=".json,application/json" hidden>
-  <div class="note">MyCar · версия 6</div>
+  <div class="note">MyCar · версия 7</div>
   <div class="acts"><button class="btn" id="cClose">Закрыть</button><button class="btn p" id="cSave">Сохранить</button></div>
 </dialog>
 
@@ -428,6 +444,37 @@ $('#form').onsubmit=e=>{
   toast(old?'Запись изменена':'Сохранено',()=>{put('exp',id,old||null);if(prevSvc)put('svc',prevSvc.id,prevSvc)});resetForm();
 };
 $('#fCancel').onclick=()=>{if(S.edit&&$('#fCancel').dataset.del==='1'){const e=S.exp[S.edit];if(e){put('exp',e.id,null);toast('Запись удалена',()=>put('exp',e.id,e))}}resetForm()};
+// ---- окно редактирования записи
+let expId=null;
+$('#eCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+const eUI=()=>{const f=$('#eCat').value==='Топливо';$('#eLitW').hidden=!f;$('#eSvcW').hidden=f};
+$('#eCat').onchange=eUI;
+function recomputeSvc(sid){const s=S.svc[sid];if(!s)return;const H=Object.values(S.exp).filter(e=>e.svc===sid).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.odo||0)-(a.odo||0));if(H.length)put('svc',sid,{...s,lastKm:H[0].odo??null,lastDate:H[0].date})}
+function openExp(id){
+  const e=S.exp[id];if(!e)return;expId=id;if($('#svcDlg').open)$('#svcDlg').close();
+  $('#eAmtL').textContent='Сумма, '+cur();
+  $('#eSvc').innerHTML='<option value="">— не связано —</option>'+Object.values(S.svc).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+  if(!CATS.includes(e.cat))$('#eCat').insertAdjacentHTML('beforeend',`<option>${esc(e.cat)}</option>`);
+  $('#eCat').value=e.cat;$('#eAmt').value=e.amt||'';$('#eLit').value=e.lit??'';$('#eOdo').value=e.odo??'';$('#eDate').value=e.date||today();
+  $('#eNote').value=e.note||'';$('#eTag').value=e.tag||'';$('#eSvc').value=S.svc[e.svc]?e.svc:'';eUI();$('#expDlg').showModal();
+}
+const snapSvc=ids=>ids.filter(i=>S.svc[i]).map(i=>({...S.svc[i]}));
+$('#eSave').onclick=()=>{
+  const old=S.exp[expId];if(!old)return $('#expDlg').close();
+  const cat=$('#eCat').value,d=$('#eDate').value||old.date;if(d>today()){toast('Дата не может быть в будущем');return}
+  let tag=$('#eTag').value.trim();if(tag&&!tag.startsWith('#'))tag='#'+tag;
+  const n={...old,cat,amt:num($('#eAmt').value)??0,lit:cat==='Топливо'?num($('#eLit').value):null,odo:num($('#eOdo').value),date:d,note:$('#eNote').value.trim(),tag,svc:cat==='Топливо'?null:($('#eSvc').value||null)};
+  const ids=[old.svc,n.svc].filter(Boolean),before=snapSvc(ids);
+  put('exp',n.id,n);ids.forEach(recomputeSvc);$('#expDlg').close();
+  toast('Запись изменена',()=>{put('exp',old.id,old);before.forEach(s=>put('svc',s.id,s))});
+};
+$('#eDel').onclick=()=>{
+  const old=S.exp[expId];if(!old)return $('#expDlg').close();
+  const before=snapSvc([old.svc].filter(Boolean));put('exp',old.id,null);if(old.svc){const sv=S.svc[old.svc];if(sv&&!Object.values(S.exp).some(e=>e.svc===old.svc)&&sv.lastDate===old.date&&(sv.lastKm??null)===(old.odo??null))put('svc',sv.id,{...sv,lastKm:null,lastDate:null});else recomputeSvc(old.svc)}$('#expDlg').close();
+  toast('Запись удалена',()=>{put('exp',old.id,old);before.forEach(s=>put('svc',s.id,s))});
+};
+$('#eClose').onclick=()=>$('#expDlg').close();
+
 function editExp(id){
   const e=S.exp[id];if(!e)return;S.edit=id;
   $('#formTitle').textContent='Изменить запись';$('#fCat').value=e.cat;$('#fAmt').value=e.amt||'';$('#fLit').value=e.lit??'';$('#fOdo').value=e.odo??'';$('#fNote').value=e.note||'';$('#fTag').value=e.tag||'';$('#fDate').value=e.date||today();$('#fSvc').value=S.svc[e.svc]?e.svc:'';
@@ -447,7 +494,7 @@ function openSvc(id){
   $('#sdT').textContent=s?s.name:'Новое напоминание';$('#sdS').textContent=s?svcState(s).txt:'Например: замена ремня генератора каждые 60 000 км';
   $('#sName').value=s?.name||'';$('#sKm').value=s?.km??'';$('#sDays').value=s?.days??'';$('#sLastKm').value=s?.lastKm??'';$('#sLastDate').value=s?.lastDate||'';$('#sCost').value='';
   const H=s?all().filter(e=>e.svc===s.id):[];
-  $('#sHist').innerHTML=H.length?'<div style="background:none;padding:4px 8px 0">История замен</div>'+H.slice(0,8).map(e=>`<div><span>${esc(fdate(e.date))}${e.odo?' · '+fmt(e.odo)+' км':''}</span><b>${e.amt?eur(e.amt):''}</b></div>`).join(''):'';
+  $('#sHist').innerHTML=H.length?'<div style="background:none;padding:4px 8px 0">История замен</div>'+H.slice(0,8).map(e=>`<button data-exp="${esc(e.id)}"><span>${esc(fdate(e.date))}${e.odo?' · '+fmt(e.odo)+' км':''}</span><b>${e.amt?eur(e.amt):''}</b><span>изменить</span></button>`).join(''):'';
   $('#rDate').value=today();$('#rKm').value=odoNow()||'';$('#sDel').hidden=!s;$('#sRec').hidden=!s;$('#svcDlg').showModal();
 }
 $('#sIcons').onclick=e=>{const b=e.target.closest('[data-ic]');if(b){svcIcon=b.dataset.ic;icBox()}};
@@ -495,7 +542,7 @@ $('#cBadge').onclick=async()=>{try{const p=await Notification.requestPermission(
 // ---- события
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-svc],[data-exp],[data-cat],#svcAdd,#svcPreset,#phBtn');if(!t)return;
-  if(t.dataset.svc)openSvc(t.dataset.svc);else if(t.dataset.exp)editExp(t.dataset.exp);
+  if(t.dataset.svc)openSvc(t.dataset.svc);else if(t.dataset.exp)openExp(t.dataset.exp);
   else if(t.dataset.cat){S.cat=S.cat===t.dataset.cat?null:t.dataset.cat;S.shown=30;renderCats();renderLog()}
   else if(t.id==='svcAdd')openSvc(null);else if(t.id==='svcPreset')addPreset();else if(t.id==='phBtn')openSet();
 });
