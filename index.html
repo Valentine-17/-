@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Мой авто</title>
+<title>MyCar</title>
 <meta name="description" content="Бортжурнал автомобиля: траты, заправки, расход топлива и напоминания о замене масла, фильтров, колодок и других расходников.">
 <meta name="theme-color" content="#0f1620">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Мой авто">
+<meta name="apple-mobile-web-app-title" content="MyCar">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.json">
@@ -129,7 +129,7 @@ svg{stroke-linecap:round;stroke-linejoin:round}
 <body>
 <main>
 <div class="top">
-  <div><h1 id="carName">Мой авто</h1><div class="sub" id="carSub">Нажми ⋯, чтобы выбрать машину</div></div>
+  <div><h1 id="carName">MyCar</h1><div class="sub" id="carSub">Нажми ⋯, чтобы выбрать машину</div></div>
   <button class="ibtn" id="menuBtn" aria-label="Машина и настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
 </div>
 
@@ -325,9 +325,9 @@ function svcState(s){
 // ---- шапка
 function renderTop(){
   const c=S.cfg,name=[c.make,c.model].filter(Boolean).join(' ');
-  $('#carName').textContent=name||'Мой авто';
+  $('#carName').textContent=name||'MyCar';
   $('#carSub').textContent=[c.year,c.eng,c.plate].filter(Boolean).join(' · ')||'Нажми ⋯, чтобы выбрать машину';
-  document.title=name||'Мой авто';
+  document.title=name||'MyCar';
 }
 let heroKey;
 function renderHero(){
@@ -473,7 +473,7 @@ $('#cSave').onclick=()=>{const c={...S.cfg,make:$('#cMake').value.trim(),model:$
   if(newPhoto!==undefined)c.photo=newPhoto;put('cfg',null,c);$('#setDlg').close();if(!Object.keys(S.svc).length)addPreset()};
 $('#cClose').onclick=()=>$('#setDlg').close();
 $('#cExport').onclick=async()=>{
-  const name='moy-avto-'+today()+'.json',blob=new Blob([JSON.stringify({app:'moy-avto',v:1,cfg:S.cfg,exp:Object.values(S.exp),svc:Object.values(S.svc)})],{type:'application/json'});
+  const name='MyCar-'+today()+'.json',blob=new Blob([JSON.stringify({app:'moy-avto',v:1,cfg:S.cfg,exp:Object.values(S.exp),svc:Object.values(S.svc)})],{type:'application/json'});
   try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
 };
